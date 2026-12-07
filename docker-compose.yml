@@ -6,7 +6,7 @@ services:
     image: wordpress:latest
     restart: always
     environment:
-      WORDPRESS_DB_HOST: db               # ERREUR 1 : le service s'appelle « database », pas « db »
+      WORDPRESS_DB_HOST: database               # ERREUR 1 : le service s'appelle « database », pas « db »
       WORDPRESS_DB_USER: wordpress
       WORDPRESS_DB_PASSWORD: password123
       WORDPRESS_DB_NAME: wordpress
@@ -14,6 +14,9 @@ services:
       - "8080:80"
     volumes:
       - wp_data:/var/www/html
+    networks:
+      - wp_back
+      - front
 
   database:
     image: mariadb:latest
@@ -24,9 +27,11 @@ services:
       MYSQL_USER: wordpress
       MYSQL_PASSWORD: password123
     ports:
-      - "3306:3306"                        # ERREUR 2 : la base est exposée sur Internet
+      - "3306:80"                        # ERREUR 2 : la base est exposée sur Internet
     volumes:
       - db_data:/var/lib/mysql
+    networks:
+      - wp_back
 
   npm:
     image: jc21/nginx-proxy-manager:latest
@@ -38,6 +43,8 @@ services:
     volumes:
       - npm_data:/data
       - npm_letsencrypt:/etc/letsencrypt
+    networks:
+      - front
 
 # ERREUR 3 : tout est sur le réseau par défaut — aucune séparation front/back.
 
@@ -46,3 +53,9 @@ volumes:
   db_data:
   npm_data:
   npm_letsencrypt:
+
+networks:
+  - front: {}
+  - wp_back:
+    - internal: true
+
